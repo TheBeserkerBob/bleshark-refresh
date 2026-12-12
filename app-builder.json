@@ -1,0 +1,33 @@
+{
+  "app_name": "BLEShark Refresh",
+  "package_name": "bleshark-refresh",
+  "version": "0.1.1",
+  "description": "Guided flasher for the BLEShark Nano",
+  "store": {
+    "summary": "Step-by-step flasher for the BLEShark Nano starter firmware.",
+    "description": "Shows how to put a BLEShark Nano in setup mode, then runs the infishark flasher and lets you answer its prompts on the CardputerZero.",
+    "categories": [
+      "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
+    ],
+    "screenshots": [
+      "screenshot/guide.png"
+    ],
+    "icon": "assets/images/bleshark_256.png",
+    "license": "MIT",
+    "source_repo": "https://github.com/TheBeserkerBob/bleshark-refresh",
+    "author": {
+      "github": "TheBeserkerBob",
+      "display_name": "BeserkerBob"
+    },
+    "share_code": "TODO: pick 4 characters A-Z/0-9, e.g. BLSH",
+    "permissions": {
+      "camera": false,
+      "microphone": false,
+      "imu": false,
+      "network": false,
+      "additional_hardware": true,
+      "background_service": false,
+      "external_display": false
+    }
+  }
+}
