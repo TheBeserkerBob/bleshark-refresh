@@ -14,6 +14,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <string>
+#include <vector>
 
 namespace view {
 
@@ -30,14 +31,19 @@ public:
 
 private:
     enum class State { Guide, Waiting, Holding, Running, Result };
+    enum class Job { Flash, Install };
 
     void build();
     void set_state(State state);
     void show_guide_text(const char* title, const char* body, const char* footer);
     void show_result(const char* title, uint32_t color, const std::string& body, const char* footer);
+    bool launch(const std::vector<std::string>& command, const char* header);
     void start_flash();
+    void start_install();
+    void show_missing();
     void pump_process();
     void finish_flash(int exit_code);
+    void finish_install(int exit_code);
     void forward_key(uint32_t key);
     void cancel_flash();
 
@@ -45,6 +51,7 @@ private:
     bool& running_;
 
     State state_ = State::Guide;
+    Job job_ = Job::Flash;
     bool missing_tool_ = false;
     bool port_present_at_start_ = false;
     bool cancelled_ = false;

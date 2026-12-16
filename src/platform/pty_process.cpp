@@ -49,9 +49,13 @@ void PtyProcess::close_master() {
 }
 
 bool PtyProcess::start(const std::vector<std::string>& argv, int cols, int rows) {
-    if (argv.empty() || pid_ > 0) {
+    if (argv.empty() || running()) {
         return false;
     }
+    // A previous command has finished: release its terminal before starting a new one.
+    close_master();
+    pid_ = -1;
+    exited_ = false;
 
     const int master = posix_openpt(O_RDWR | O_NOCTTY | O_CLOEXEC);
     if (master < 0) {

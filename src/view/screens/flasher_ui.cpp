@@ -243,6 +243,7 @@ void FlasherUi::set_state(State state) {
             infishark_path_ = platform::find_infishark();
             if (infishark_path_.empty()) {
                 missing_tool_ = true;
+                show_missing();
                 set_state(State::Result);
                 return;
             }
@@ -277,16 +278,17 @@ void FlasherUi::set_state(State state) {
         case State::Running:
             break;
         case State::Result:
-            if (missing_tool_) {
-                show_result("infishark not found",
-                            kWhite,
-                            "This app needs the infishark program.\n\n"
-                            "Put it at ~/.local/bin/infishark\n"
-                            "(or reinstall this app with it bundled).",
-                            "ENTER: check again      ESC: exit");
-            }
             break;
     }
+}
+
+void FlasherUi::show_missing() {
+    show_result("infishark not installed",
+                kWhite,
+                "This app needs the infishark program.\n\n"
+                "Download and install it now from\n"
+                "infishark.com? (needs internet)",
+                "Y: install now      ESC: exit");
 }
 
 void FlasherUi::tick() {
@@ -336,10 +338,11 @@ void FlasherUi::tick() {
     }
 }
 
-void FlasherUi::start_flash() {
+bool FlasherUi::launch(const std::vector<std::string>& command, const char* header) {
     terminal_.clear();
     cancelled_ = false;
     lv_label_set_text(run_text_, "");
+    lv_label_set_text(run_header_, header);
 
     if (log_file_) {
         std::fclose(log_file_);
@@ -347,13 +350,27 @@ void FlasherUi::start_flash() {
     }
     log_file_ = std::fopen(kLogPath, "wb");
 
-    const std::vector<std::string> command = {infishark_path_, "flash", "setup"};
     if (!process_.start(command, kTermCols, kTermRows)) {
-        show_result("Could not start", kWhite, "The infishark program would not start.", "ENTER: try again      ESC: exit");
-        set_state(State::Result);
-        return;
+        return false;
     }
     set_state(State::Running);
+    return true;
+}
+
+void FlasherUi::start_flash() {
+    job_ = Job::Flash;
+    if (!launch({infishark_path_, "flash", "setup"}, "Flashing the Nano")) {
+        show_result("Could not start", kWhite, "The infishark program would not start.", "ENTER: try again      ESC: exit");
+        set_state(State::Result);
+    }
+}
+
+void FlasherUi::start_install() {
+    job_ = Job::Install;
+    if (!launch({"sh", "-c", "curl -fsSL https://cdn.infishark.com/install.sh | sh"}, "Installing infishark")) {
+        show_result("Could not start", kWhite, "The installer would not start.", "Y: try again      ESC: exit");
+        set_state(State::Result);
+    }
 }
 
 void FlasherUi::pump_process() {
@@ -385,7 +402,11 @@ void FlasherUi::pump_process() {
         if (terminal_.consume_dirty()) {
             lv_label_set_text(run_text_, terminal_.render().c_str());
         }
-        finish_flash(exit_code);
+        if (job_ == Job::Install) {
+            finish_install(exit_code);
+        } else {
+            finish_flash(exit_code);
+        }
         return;
     }
 
@@ -417,6 +438,33 @@ void FlasherUi::finish_flash(int exit_code) {
         }
         body += std::string("Log: ") + kLogPath;
         show_result("Flash failed", kWhite, body, "ENTER: try again      ESC: exit");
+    }
+    set_state(State::Result);
+}
+
+void FlasherUi::finish_install(int exit_code) {
+    if (log_file_) {
+        std::fclose(log_file_);
+        log_file_ = nullptr;
+    }
+
+    infishark_path_ = platform::find_infishark();
+    if (exit_code == 0 && !cancelled_ && !infishark_path_.empty()) {
+        missing_tool_ = false;
+        set_state(State::Guide);
+        return;
+    }
+
+    missing_tool_ = true;
+    if (cancelled_) {
+        show_result("Cancelled", kWhite, "The install was stopped.", "Y: try again      ESC: exit");
+    } else {
+        std::string body = "Install failed (code " + std::to_string(exit_code) + ")\n";
+        for (const auto& line : terminal_.tail(4)) {
+            body += clip_line(line, 44) + "\n";
+        }
+        body += std::string("Log: ") + kLogPath;
+        show_result("Install failed", kWhite, body, "Y: try again      ESC: exit");
     }
     set_state(State::Result);
 }
@@ -484,6 +532,14 @@ bool FlasherUi::on_key(uint32_t key, bool long_pressed) {
             }
             return true;
         case State::Result:
+            if (missing_tool_) {
+                if ((key == 'y' || key == 'Y') && !long_pressed) {
+                    start_install();
+                } else if (key == LV_KEY_ESC && !long_pressed) {
+                    running_ = false;
+                }
+                return true;
+            }
             if (key == LV_KEY_ENTER && !long_pressed) {
                 set_state(State::Guide);
             } else if (key == LV_KEY_ESC && !long_pressed) {

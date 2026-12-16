@@ -1,7 +1,7 @@
 {
   "app_name": "BLEShark Refresh",
   "package_name": "bleshark-refresh",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Guided flasher for the BLEShark Nano",
   "store": {
     "summary": "Step-by-step flasher for the BLEShark Nano starter firmware.",
