@@ -5,9 +5,10 @@
   "description": "Guided flasher for the BLEShark Nano",
   "store": {
     "summary": "Step-by-step flasher for the BLEShark Nano starter firmware.",
-    "description": "Shows how to put a BLEShark Nano in setup mode, then runs the infishark flasher and lets you answer its prompts on the CardputerZero.",
+    "description": "Shows how to put a BLEShark Nano in setup mode, then runs the infishark flasher and lets you answer its prompts on the CardputerZero. Requires the infishark program in ~/.local/bin.",
     "categories": [
-      "TODO: pick 1-2 real categories from docs/APP_BUILDER_JSON.md"
+      "Hardware & IoT",
+      "System Tools"
     ],
     "screenshots": [
       "screenshot/guide.png"
@@ -19,7 +20,7 @@
       "github": "TheBeserkerBob",
       "display_name": "BeserkerBob"
     },
-    "share_code": "TODO: pick 4 characters A-Z/0-9, e.g. BLSH",
+    "share_code": "BLSH",
     "permissions": {
       "camera": false,
       "microphone": false,
